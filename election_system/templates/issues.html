@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro">
+    <span class="section-label">Issue Desk</span>
+    <h1>Filed election reports</h1>
+    <p>Monitor complaint status, issue type, priority, and submission details.</p>
+</section>
+
+<section class="panel-card">
+    <div class="panel-heading">
+        <h2>Report Register</h2>
+        <span>Structured civic issue tracking</span>
+    </div>
+
+    {% if reports %}
+        <div class="table-shell">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Election</th>
+                        <th>Reporter</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                        <tr>
+                            <td>{{ report.election.title }}</td>
+                            <td>{{ report.reported_by.username }}</td>
+                            <td>{{ report.get_category_display }}</td>
+                            <td>{{ report.location }}</td>
+                            <td><span class="priority-pill priority-{{ report.priority }}">{{ report.get_priority_display }}</span></td>
+                            <td><span class="status-pill status-{{ report.status }}">{{ report.get_status_display }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">No issue reports are available for your current access level.</div>
+    {% endif %}
+</section>
+{% endblock %}

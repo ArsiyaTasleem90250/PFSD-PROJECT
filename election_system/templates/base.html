@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Monitoring and Civic Engagement System</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <div class="brand-block">
+                <a href="{% url 'home' %}" class="brand-home">
+                    <span class="brand-title">Election Monitoring and Civic Engagement System</span>
+                </a>
+            </div>
+
+            <nav class="site-nav">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'updates' %}">Updates</a>
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
+                    <a href="{% url 'issues' %}">Issue Desk</a>
+                    <a href="{% url 'analytics' %}">Analytics</a>
+                    {% if request.user.normalized_role == 'observer' %}
+                        <a href="{% url 'observer_note_create' %}">Observer Note</a>
+                    {% endif %}
+                    {% if request.user.is_staff or request.user.normalized_role == 'admin' %}
+                        <a href="/admin/">Admin Console</a>
+                    {% endif %}
+                    {% if request.user.normalized_role == 'citizen' or request.user.normalized_role == 'observer' %}
+                        <a href="{% url 'issue_report' %}" class="nav-action">Report Issue</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'signup' %}" class="nav-action">Create Account</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        {% if messages %}
+            <section class="message-stack">
+                {% for message in messages %}
+                    <div class="message-card {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        <main class="content-shell">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <p>Secure civic participation, structured reporting, and transparent election oversight.</p>
+        </footer>
+    </div>
+</body>
+</html>

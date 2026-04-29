@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-panel">
+    <div class="hero-copy">
+        <span class="section-label">Election transparency and civic accountability</span>
+        <h1>Professional election monitoring for secure public participation.</h1>
+        <p>
+            This platform helps election teams publish verified updates, enables citizens to report
+            irregularities, and equips observers to monitor election fairness through one structured system.
+        </p>
+        <div class="hero-actions">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">Open Dashboard</a>
+                <a href="{% url 'issue_report' %}" class="btn btn-secondary">Submit Report</a>
+            {% else %}
+                <a href="{% url 'signup' %}" class="btn btn-primary">Get Started</a>
+                <a href="{% url 'login' %}" class="btn btn-secondary">Sign In</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-metrics">
+        <div class="metric-card metric-blue">
+            <span class="metric-value">{{ stats.elections }}</span>
+            <span class="metric-label">Tracked Elections</span>
+        </div>
+        <div class="metric-card metric-teal">
+            <span class="metric-value">{{ stats.live_elections }}</span>
+            <span class="metric-label">Active Monitoring Windows</span>
+        </div>
+        <div class="metric-card metric-violet">
+            <span class="metric-value">{{ stats.issue_reports }}</span>
+            <span class="metric-label">Submitted Reports</span>
+        </div>
+        <div class="metric-card metric-gold">
+            <span class="metric-value">{{ stats.observer_notes }}</span>
+            <span class="metric-label">Observer Notes</span>
+        </div>
+    </div>
+</section>
+
+<section class="roles-section panel-card">
+    <div class="panel-heading">
+        <h2>Role-Based Access</h2>
+        <span>Defined responsibilities for every participant</span>
+    </div>
+    <div class="roles-grid">
+        <article class="role-card role-admin">
+            <span class="role-name">Admin</span>
+            <p>Manages election data</p>
+        </article>
+        <article class="role-card role-citizen">
+            <span class="role-name">Citizen</span>
+            <p>Reports issues and tracks updates</p>
+        </article>
+        <article class="role-card role-observer">
+            <span class="role-name">Election Observer</span>
+            <p>Monitors election fairness</p>
+        </article>
+    </div>
+</section>
+
+<section class="card-grid three-up">
+    <article class="info-card info-blue">
+        <h3>Verified Election Updates</h3>
+        <p>Publish structured announcements, constituency notices, and real-time election communications.</p>
+    </article>
+    <article class="info-card info-teal">
+        <h3>Citizen Issue Reporting</h3>
+        <p>Capture delays, misconduct, accessibility concerns, and technical disruptions through guided reporting.</p>
+    </article>
+    <article class="info-card info-violet">
+        <h3>Observer Monitoring</h3>
+        <p>Enable election observers to log polling station findings and strengthen accountability on election day.</p>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="panel-card">
+        <div class="panel-heading">
+            <h2>Current Elections</h2>
+            <span>Live and upcoming monitoring windows</span>
+        </div>
+        {% if elections %}
+            <div class="stack-list">
+                {% for election in elections %}
+                    <div class="list-card">
+                        <div>
+                            <h3>{{ election.title }}</h3>
+                            <p>{{ election.constituency }} | {{ election.polling_date }}</p>
+                        </div>
+                        <span class="status-pill status-{{ election.status }}">{{ election.get_status_display }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">No elections have been configured yet.</div>
+        {% endif %}
+    </article>
+
+    <article class="panel-card">
+        <div class="panel-heading">
+            <h2>Latest Updates</h2>
+            <span>Recent official platform activity</span>
+        </div>
+        {% if updates %}
+            <div class="stack-list">
+                {% for update in updates %}
+                    <div class="list-card vertical">
+                        <div class="list-meta">{{ update.election.title }} | {{ update.published_at|date:"M d, Y H:i" }}</div>
+                        <h3>{{ update.title }}</h3>
+                        <p>{{ update.content|truncatechars:150 }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">No updates have been published yet.</div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

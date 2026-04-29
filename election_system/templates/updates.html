@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro">
+    <span class="section-label">Election Updates</span>
+    <h1>Verified notices and field communications</h1>
+    <p>Review recent announcements, operational updates, and monitoring advisories.</p>
+</section>
+
+<section class="stack-list">
+    {% if updates %}
+        {% for update in updates %}
+            <article class="panel-card">
+                <div class="panel-heading">
+                    <h2>{{ update.title }}</h2>
+                    <span>{{ update.election.title }} | {{ update.published_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <p>{{ update.content }}</p>
+                <div class="list-meta">
+                    {% if update.posted_by %}
+                        Posted by {{ update.posted_by.get_full_name|default:update.posted_by.username }}
+                    {% else %}
+                        Posted by System Desk
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">No election updates have been published yet.</div>
+    {% endif %}
+</section>
+{% endblock %}

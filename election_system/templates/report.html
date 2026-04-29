@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro">
+    <span class="section-label">Analytics Dashboard</span>
+    <h1>Monitoring and engagement insights</h1>
+    <p>Track report handling performance, dominant issue categories, and observer note severity patterns.</p>
+</section>
+
+<section class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-value">{{ total_reports }}</span>
+        <span class="stat-label">Total Reports</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ resolved_reports }}</span>
+        <span class="stat-label">Resolved Reports</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ open_reports }}</span>
+        <span class="stat-label">Open Reports</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ total_notes }}</span>
+        <span class="stat-label">Observer Notes</span>
+    </div>
+</section>
+
+<section class="content-grid three-column">
+    <article class="panel-card">
+        <div class="panel-heading">
+            <h2>By Status</h2>
+            <span>Workflow progress</span>
+        </div>
+        {% if status_metrics %}
+            <div class="progress-list">
+                {% for item in status_metrics %}
+                    <div class="progress-row">
+                        <div class="progress-head">
+                            <span>{{ item.label }}</span>
+                            <strong>{{ item.count }}</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-bar" style="width: {{ item.percent }}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">No report analytics available yet.</div>
+        {% endif %}
+    </article>
+
+    <article class="panel-card">
+        <div class="panel-heading">
+            <h2>By Category</h2>
+            <span>Most common issue types</span>
+        </div>
+        {% if category_metrics %}
+            <div class="progress-list">
+                {% for item in category_metrics %}
+                    <div class="progress-row">
+                        <div class="progress-head">
+                            <span>{{ item.label }}</span>
+                            <strong>{{ item.count }}</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-bar" style="width: {{ item.percent }}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">No category trends recorded yet.</div>
+        {% endif %}
+    </article>
+
+    <article class="panel-card">
+        <div class="panel-heading">
+            <h2>Observer Severity</h2>
+            <span>Field note impact levels</span>
+        </div>
+        {% if severity_metrics %}
+            <div class="progress-list">
+                {% for item in severity_metrics %}
+                    <div class="progress-row">
+                        <div class="progress-head">
+                            <span>{{ item.label }}</span>
+                            <strong>{{ item.count }}</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-bar" style="width: {{ item.percent }}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">No observer note analytics available yet.</div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

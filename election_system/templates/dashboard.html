@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro">
+    <span class="section-label">Operational Dashboard</span>
+    <h1>Election oversight at a glance</h1>
+    <p>
+        Welcome, {{ request.user.first_name|default:request.user.username }}.
+        You are signed in as {{ request.user.role_label }}.
+    </p>
+</section>
+
+<section class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.elections }}</span>
+        <span class="stat-label">Elections</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.live_elections }}</span>
+        <span class="stat-label">Live Tracking</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.issue_reports }}</span>
+        <span class="stat-label">Issue Reports</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.resolved_reports }}</span>
+        <span class="stat-label">Resolved Cases</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.observer_notes }}</span>
+        <span class="stat-label">Observer Notes</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.updates }}</span>
+        <span class="stat-label">Published Updates</span>
+    </div>
+</section>
+
+<section class="content-grid dashboard-layout">
+    <article class="panel-card">
+        <div class="panel-heading">
+            <h2>Monitored Elections</h2>
+            <span>Current tracking coverage</span>
+        </div>
+        {% if elections %}
+            <div class="stack-list">
+                {% for election in elections %}
+                    <div class="list-card">
+                        <div>
+                            <h3>{{ election.title }}</h3>
+                            <p>{{ election.constituency }} | {{ election.polling_date }}</p>
+                        </div>
+                        <span class="status-pill status-{{ election.status }}">{{ election.get_status_display }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">Add elections from the admin panel to start monitoring.</div>
+        {% endif %}
+    </article>
+
+    <article class="panel-card">
+        <div class="panel-heading">
+            <h2>Issue Resolution Snapshot</h2>
+            <span>Case workflow distribution</span>
+        </div>
+        {% if status_breakdown %}
+            <div class="progress-list">
+                {% for item in status_breakdown %}
+                    <div class="progress-row">
+                        <div class="progress-head">
+                            <span>{{ item.label }}</span>
+                            <strong>{{ item.count }}</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-bar" style="width: {{ item.percent }}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">No issue reports have been submitted yet.</div>
+        {% endif %}
+    </article>
+
+    <article class="panel-card">
+        <div class="panel-heading">
+            <h2>Recent Updates</h2>
+            <span>Official platform communications</span>
+        </div>
+        {% if recent_updates %}
+            <div class="stack-list">
+                {% for update in recent_updates %}
+                    <div class="list-card vertical">
+                        <div class="list-meta">{{ update.election.title }} | {{ update.published_at|date:"M d, Y H:i" }}</div>
+                        <h3>{{ update.title }}</h3>
+                        <p>{{ update.content|truncatechars:160 }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">No updates available yet.</div>
+        {% endif %}
+    </article>
+
+    <article class="panel-card">
+        <div class="panel-heading">
+            <h2>Visible Issue Reports</h2>
+            <span>Role-based access to case activity</span>
+        </div>
+        {% if visible_reports %}
+            <div class="stack-list">
+                {% for report in visible_reports %}
+                    <div class="list-card vertical">
+                        <div class="list-meta">
+                            {{ report.election.title }} | {{ report.reported_by.username }} | {{ report.created_at|date:"M d, Y H:i" }}
+                        </div>
+                        <h3>{{ report.get_category_display }}</h3>
+                        <p>{{ report.location }}</p>
+                        <div class="pill-row">
+                            <span class="status-pill status-{{ report.status }}">{{ report.get_status_display }}</span>
+                            <span class="priority-pill priority-{{ report.priority }}">{{ report.get_priority_display }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">No reports available for your current role.</div>
+        {% endif %}
+    </article>
+
+    {% if visible_notes %}
+        <article class="panel-card">
+            <div class="panel-heading">
+                <h2>Observer Notes</h2>
+                <span>Latest field observations</span>
+            </div>
+            <div class="stack-list">
+                {% for note in visible_notes %}
+                    <div class="list-card vertical">
+                        <div class="list-meta">
+                            {{ note.election.title }} | {{ note.polling_station }} | {{ note.created_at|date:"M d, Y H:i" }}
+                        </div>
+                        <h3>{{ note.summary }}</h3>
+                        <p>{{ note.details|truncatechars:150 }}</p>
+                        <span class="priority-pill priority-{{ note.severity }}">{{ note.get_severity_display }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </article>
+    {% endif %}
+</section>
+{% endblock %}

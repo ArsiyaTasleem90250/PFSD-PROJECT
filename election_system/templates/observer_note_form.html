@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="form-section">
+    <div class="form-card wide-card">
+        <span class="section-label">Observer Monitoring</span>
+        <h1>Log a field observation</h1>
+        <p>Record station-level findings, operational risks, and compliance notes from the field.</p>
+
+        <form method="post" class="styled-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="field-block">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="field-error">{{ field.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary">Submit Observation</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
